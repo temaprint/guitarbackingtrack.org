@@ -1,0 +1,75 @@
+---
+export interface Props {
+  title?: string;
+  description?: string;
+  image?: string;
+  type?: string;
+  url?: string;
+}
+
+const {
+  title = "Free Guitar Backing Tracks @ GuitarBackingTrack.org",
+  description = "Download free high-quality guitar backing tracks in MP3 format. Practice with professional accompaniment tracks from rock, blues, metal, and more genres.",
+  image = "/og-image.png",
+  type = "website",
+  url = Astro.url.href
+} = Astro.props;
+
+// Handle canonical URL with query parameters for specific pages
+let canonicalURL;
+const urlParams = new URL(Astro.url.href).searchParams;
+const artist = urlParams.get('artist');
+
+// For chords page with artist filter, include the artist parameter in canonical URL
+if (Astro.url.pathname === '/chords' && artist && artist !== 'all') {
+  canonicalURL = new URL(`${Astro.url.pathname}?artist=${encodeURIComponent(artist)}`, Astro.site);
+} else {
+  canonicalURL = new URL(Astro.url.pathname, Astro.site);
+}
+---
+
+<!-- Primary Meta Tags -->
+<title>{title}</title>
+<meta name="title" content={title} />
+<meta name="description" content={description} />
+<meta name="robots" content="index, follow" />
+<meta name="googlebot" content="index, follow" />
+
+<!-- Canonical URL -->
+<link rel="canonical" href={canonicalURL} />
+
+<!-- Open Graph / Facebook -->
+<meta property="og:type" content={type} />
+<meta property="og:url" content={url} />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:image" content={image} />
+<meta property="og:site_name" content="GuitarBackingTrack.org" />
+
+<!-- Twitter -->
+<meta property="twitter:card" content="summary_large_image" />
+<meta property="twitter:url" content={url} />
+<meta property="twitter:title" content={title} />
+<meta property="twitter:description" content={description} />
+<meta property="twitter:image" content={image} />
+
+<!-- Additional SEO -->
+<meta name="author" content="GuitarBackingTrack.org" />
+<meta name="keywords" content="guitar backing tracks, free mp3, guitar practice, backing tracks download, rock backing tracks, blues backing tracks, metal backing tracks" />
+
+<!-- Structured Data -->
+<script type="application/ld+json" set:html={JSON.stringify({
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "GuitarBackingTrack.org",
+  "description": description,
+  "url": Astro.site,
+  "potentialAction": {
+    "@type": "SearchAction",
+    "target": {
+      "@type": "EntryPoint",
+      "urlTemplate": `${Astro.site}?q={search_term_string}`
+    },
+    "query-input": "required name=search_term_string"
+  }
+})} />

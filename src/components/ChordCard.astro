@@ -1,0 +1,38 @@
+---
+export interface Props {
+  title: string;
+  artist: string;
+  date: string;
+  url: string;
+}
+
+const { title, artist, date, url } = Astro.props;
+---
+
+<div class="bg-white rounded-xl shadow-md hover:shadow-lg transition-all duration-300 overflow-hidden group">
+  <div class="p-4">
+    <h3 class="font-semibold text-gray-800 mb-2 line-clamp-2 group-hover:text-primary-600 transition-colors">
+      {title}
+    </h3>
+    
+    <p class="text-sm text-gray-600 mb-3">
+      by {artist}
+    </p>
+    
+    <a
+      href={url}
+      class="inline-flex items-center justify-center w-full px-4 py-2 bg-primary-600 text-white font-medium rounded-lg hover:bg-primary-700 transition-colors duration-200"
+    >
+      View Chords
+    </a>
+  </div>
+</div>
+
+<style>
+  .line-clamp-2 {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+</style>

@@ -1,0 +1,5 @@
+User-agent: *
+Disallow: /*?*
+Allow: /*?artist=
+
+Sitemap: https://guitarbackingtrack.org/sitemap-index.xml

@@ -1,0 +1,129 @@
+---
+import Layout from '../layouts/Layout.astro';
+import TrackCard from '../components/TrackCard.astro';
+import tracksData from '../data/tracks.json';
+---
+
+<Layout 
+  title="Free Guitar Backing Tracks @ GuitarBackingTrack.org"
+  description="Download free high-quality guitar backing tracks in MP3 format. Practice with professional accompaniment tracks from rock, blues, metal, and more genres."
+>
+  <!-- Hero Section -->
+  <section class="bg-gradient-to-br from-primary-50 to-accent-50 py-16">
+    <div class="container mx-auto px-4">
+      <div class="max-w-4xl mx-auto text-center">
+        <h1 class="text-4xl md:text-6xl font-bold text-gray-800 mb-6 leading-tight">
+          Free Guitar 
+          <span class="text-transparent bg-clip-text bg-gradient-to-r from-primary-600 to-accent-600">
+            Backing Tracks
+          </span>
+        </h1>
+        <p class="text-xl text-gray-600 mb-8 max-w-2xl mx-auto">
+          Download high-quality MP3 backing tracks instantly. Perfect for practice, jamming, and improving your guitar skills with professional accompaniment.
+        </p>
+        <div class="flex flex-col sm:flex-row justify-center items-center space-y-4 sm:space-y-0 sm:space-x-6">
+          <div class="flex items-center space-x-2 text-gray-600">
+            <svg class="w-5 h-5 text-green-500" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>
+            </svg>
+            <span>100% Free</span>
+          </div>
+          <div class="flex items-center space-x-2 text-gray-600">
+            <svg class="w-5 h-5 text-green-500" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>
+            </svg>
+            <span>Instant Download</span>
+          </div>
+          <div class="flex items-center space-x-2 text-gray-600">
+            <svg class="w-5 h-5 text-green-500" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>
+            </svg>
+            <span>High Quality MP3</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Stats Section -->
+  <section class="py-12 bg-white">
+    <div class="container mx-auto px-4">
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-8">
+        <div class="text-center">
+          <div class="text-3xl font-bold text-primary-600 mb-2">{tracksData.length}+</div>
+          <div class="text-gray-600">Backing Tracks</div>
+        </div>
+        <div class="text-center">
+          <div class="text-3xl font-bold text-primary-600 mb-2">10+</div>
+          <div class="text-gray-600">Music Genres</div>
+        </div>
+        <div class="text-center">
+          <div class="text-3xl font-bold text-primary-600 mb-2">100%</div>
+          <div class="text-gray-600">Free to Use</div>
+        </div>
+        <div class="text-center">
+          <div class="text-3xl font-bold text-primary-600 mb-2">24/7</div>
+          <div class="text-gray-600">Access</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Tracks Grid -->
+  <section class="py-16 bg-gray-50">
+    <div class="container mx-auto px-4">
+      <div class="text-center mb-12">
+        <h2 class="text-3xl font-bold text-gray-800 mb-4">Latest Backing Tracks</h2>
+        <p class="text-gray-600 max-w-2xl mx-auto">
+          Practice with professional-quality backing tracks from your favorite artists. All tracks are available for instant download in high-quality MP3 format.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+        {tracksData.slice(0, 32).map((track) => (
+          <TrackCard
+            title={track.title}
+            url={track.url}
+            src_pic_mini={track.src_pic_mini}
+          />
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA Section -->
+  <section class="py-16 bg-gradient-to-r from-primary-600 to-accent-600 text-white">
+    <div class="container mx-auto px-4 text-center">
+      <h2 class="text-3xl font-bold mb-4">Start Practicing Today</h2>
+      <p class="text-xl mb-8 text-primary-100 max-w-2xl mx-auto">
+        Join thousands of guitarists who use our backing tracks to improve their skills. Download any track instantly and start jamming!
+      </p>
+      <a
+        href="/tracks"
+        class="inline-flex items-center px-8 py-3 bg-white text-primary-600 font-semibold rounded-lg hover:bg-gray-100 transition-colors duration-200"
+      >
+        Browse All Tracks
+        <svg class="w-5 h-5 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+        </svg>
+      </a>
+    </div>
+  </section>
+</Layout>
+
+<script>
+  // Smooth scroll for anchor links
+  document.addEventListener('DOMContentLoaded', function() {
+    const links = document.querySelectorAll('a[href^="#"]');
+    links.forEach(link => {
+      link.addEventListener('click', function(e) {
+        e.preventDefault();
+        const targetId = this.getAttribute('href')?.substring(1);
+        const targetElement = document.getElementById(targetId || '');
+        if (targetElement) {
+          targetElement.scrollIntoView({ behavior: 'smooth' });
+        }
+      });
+    });
+  });
+</script>

@@ -1,0 +1,52 @@
+---
+export interface Props {
+  chords: any[];
+  activeFilter: string;
+  filterType: string;
+}
+
+const { chords, activeFilter, filterType } = Astro.props;
+
+// Get unique values for the filter type
+const getUniqueValues = (chords: any[], type: string) => {
+  const values = chords.map(chord => chord[type]).filter(value => value && value !== 'Unknown Artist');
+  return [...new Set(values)].sort();
+};
+
+const filterValues = getUniqueValues(chords, filterType);
+const filterLabels = {
+  'artist': 'Artist'
+};
+---
+
+<div class="bg-white rounded-xl shadow-md p-6 mb-8">
+  <h2 class="text-lg font-semibold text-gray-800 mb-4">Filter by {filterLabels[filterType]}</h2>
+  <div class="flex flex-wrap gap-2">
+    <a
+      href="/chords"
+      class={`px-3 py-2 rounded-lg font-medium transition-colors duration-200 ${
+        activeFilter === 'all' 
+          ? 'bg-primary-600 text-white' 
+          : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+      }`}
+    >
+      All
+    </a>
+    {filterValues.map((value) => {
+      const isActive = activeFilter === value;
+      
+      return (
+        <a
+          href={`/chords?${filterType}=${encodeURIComponent(value)}`}
+          class={`px-3 py-2 rounded-lg font-medium transition-colors duration-200 ${
+            isActive
+              ? 'bg-primary-600 text-white'
+              : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+          }`}
+        >
+          {value}
+        </a>
+      );
+    })}
+  </div>
+</div>

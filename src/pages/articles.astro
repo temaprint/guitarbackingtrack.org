@@ -1,0 +1,157 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Pagination from '../components/Pagination.astro';
+
+// Get all markdown articles
+const allArticlesGlob = import.meta.glob('../content/articles/*.md', { eager: true });
+const allArticles = Object.values(allArticlesGlob);
+
+// Transform articles data
+const articles = allArticles.map(article => ({
+  title: article.frontmatter.title,
+  slug: article.file.split('/').pop().replace('.md', ''),
+  excerpt: article.frontmatter.excerpt,
+  image: article.frontmatter.image,
+  date: article.frontmatter.date,
+  readTime: article.frontmatter.readTime
+})).sort((a, b) => new Date(b.date) - new Date(a.date));
+
+// Get current page from URL params
+const url = new URL(Astro.request.url);
+const currentPage = parseInt(url.searchParams.get('page') || '1');
+const itemsPerPage = 6;
+
+// Calculate pagination
+const totalPages = Math.ceil(articles.length / itemsPerPage);
+const startIndex = (currentPage - 1) * itemsPerPage;
+const endIndex = startIndex + itemsPerPage;
+const paginatedArticles = articles.slice(startIndex, endIndex);
+---
+
+<Layout 
+  title="Guitar Articles & Tips @ GuitarBackingTrack.org"
+  description="Learn guitar techniques, practice methods, and music theory with our comprehensive articles and guides for guitarists of all levels."
+>
+  <!-- Hero Section -->
+  <section class="bg-gradient-to-br from-primary-50 to-accent-50 py-16">
+    <div class="container mx-auto px-4">
+      <div class="max-w-3xl mx-auto text-center">
+        <h1 class="text-4xl md:text-5xl font-bold text-gray-800 mb-6">
+          Guitar
+          <span class="text-transparent bg-clip-text bg-gradient-to-r from-primary-600 to-accent-600">
+            Articles & Tips
+          </span>
+        </h1>
+        <p class="text-xl text-gray-600 mb-8">
+          Learn guitar techniques, practice methods, and music theory with our comprehensive guides and articles for guitarists of all levels.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Articles Grid -->
+  <section class="py-16 bg-gray-50">
+    <div class="container mx-auto px-4">
+      <div class="mb-8">
+        <div class="flex items-center justify-between">
+          <h2 class="text-2xl font-bold text-gray-800">Latest Articles</h2>
+          <span class="text-gray-600">
+            {articles.length} article{articles.length !== 1 ? 's' : ''} 
+            {totalPages > 1 && `(Page ${currentPage} of ${totalPages})`}
+          </span>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        {paginatedArticles.map((article) => (
+          <article class="bg-white rounded-xl shadow-md hover:shadow-lg transition-shadow duration-300 overflow-hidden">
+            <div class="aspect-video overflow-hidden bg-gray-100">
+              <img
+                src={article.image}
+                alt={article.title}
+                class="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
+                loading="lazy"
+              />
+            </div>
+            
+            <div class="p-6">
+              <div class="flex items-center justify-between text-sm text-gray-500 mb-3">
+                <time datetime={article.date}>{new Date(article.date).toLocaleDateString()}</time>
+                <span>{article.readTime}</span>
+              </div>
+              
+              <h2 class="text-xl font-bold text-gray-800 mb-3 hover:text-primary-600 transition-colors">
+                <a href={`/articles/${article.slug}`}>
+                  {article.title}
+                </a>
+              </h2>
+              
+              <p class="text-gray-600 mb-4 line-clamp-3">
+                {article.excerpt}
+              </p>
+              
+              <a
+                href={`/articles/${article.slug}`}
+                class="inline-flex items-center text-primary-600 font-medium hover:text-primary-700 transition-colors"
+              >
+                Read More
+                <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                </svg>
+              </a>
+            </div>
+          </article>
+        ))}
+      </div>
+
+      <!-- Pagination -->
+      {totalPages > 1 && (
+        <Pagination
+          currentPage={currentPage}
+          totalPages={totalPages}
+          baseUrl="/articles"
+          searchParams={url.searchParams}
+        />
+      )}
+    </div>
+  </section>
+
+  <!-- Newsletter CTA -->
+  <section class="py-16 bg-white">
+    <div class="container mx-auto px-4">
+      <div class="max-w-3xl mx-auto text-center">
+        <h2 class="text-3xl font-bold text-gray-800 mb-4">Stay Updated</h2>
+        <p class="text-gray-600 mb-8">
+          Get the latest guitar tips, new backing tracks, and practice guides delivered to your inbox.
+        </p>
+        <form class="flex flex-col sm:flex-row gap-4 max-w-md mx-auto">
+          <input
+            type="email"
+            placeholder="Enter your email"
+            class="flex-1 px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+            required
+          />
+          <button
+            type="submit"
+            class="px-6 py-3 bg-primary-600 text-white font-semibold rounded-lg hover:bg-primary-700 transition-colors duration-200"
+          >
+            Subscribe
+          </button>
+        </form>
+        <p class="text-sm text-gray-500 mt-4">
+          No spam, unsubscribe at any time.
+        </p>
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .line-clamp-3 {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+</style>
+</Layout>

@@ -1,0 +1,182 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+import ChordCard from '../../../components/ChordCard.astro';
+
+export async function getStaticPaths() {
+    // Get all chord markdown files
+    const allChordsGlob = import.meta.glob('../../../content/chords/*.md', { eager: true });
+    const allChords = Object.values(allChordsGlob);
+
+    // Extract unique artists
+    const artistsMap = new Map();
+
+    allChords.forEach(chord => {
+        const artist = chord.frontmatter.artist;
+        const artistSlug = artist.toLowerCase().replace(/\s+/g, '-');
+
+        if (!artistsMap.has(artist)) {
+            artistsMap.set(artist, {
+                name: artist,
+                slug: artistSlug,
+                chords: []
+            });
+        }
+
+        artistsMap.get(artist).chords.push({
+            title: chord.frontmatter.title,
+            artist: chord.frontmatter.artist,
+            date: chord.frontmatter.date,
+            slug: chord.file.split('/').pop().replace('.md', ''),
+            url: `/chords/${chord.file.split('/').pop().replace('.md', '')}`
+        });
+    });
+
+    return Array.from(artistsMap.values()).map(artist => ({
+        params: { artist: artist.slug },
+        props: { artistData: artist }
+    }));
+}
+
+const { artistData } = Astro.props;
+
+const pageTitle = `${artistData.name} Guitar Chords @ GuitarBackingTrack.org`;
+const pageDescription = `Learn ${artistData.chords.length} ${artistData.name} songs on guitar. Complete chord charts with fingerings, progressions, and playing tips.`;
+---
+
+<Layout
+        title={pageTitle}
+        description={pageDescription}
+>
+    <!-- Hero Section -->
+    <section class="bg-gradient-to-br from-primary-50 to-accent-50 py-16">
+        <div class="container mx-auto px-4">
+            <div class="max-w-3xl mx-auto text-center">
+                <h1 class="text-4xl md:text-5xl font-bold text-gray-800 mb-6">
+                    {artistData.name}
+                    <span class="text-transparent bg-clip-text bg-gradient-to-r from-primary-600 to-accent-600">
+            Guitar Chords
+          </span>
+                </h1>
+                <p class="text-xl text-gray-600 mb-8">
+                    Learn {artistData.chords.length} {artistData.name} song{artistData.chords.length !== 1 ? 's' : ''} on guitar. Complete chord charts with fingerings, progressions, and playing tips.
+                </p>
+                <div class="flex flex-col sm:flex-row justify-center items-center space-y-4 sm:space-y-0 sm:space-x-6">
+                    <div class="flex items-center space-x-2 text-gray-600">
+                        <svg class="w-5 h-5 text-green-500" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>
+                        </svg>
+                        <span>Accurate Chords</span>
+                    </div>
+                    <div class="flex items-center space-x-2 text-gray-600">
+                        <svg class="w-5 h-5 text-green-500" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>
+                        </svg>
+                        <span>Playing Tips</span>
+                    </div>
+                    <div class="flex items-center space-x-2 text-gray-600">
+                        <svg class="w-5 h-5 text-green-500" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>
+                        </svg>
+                        <span>Free Access</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Breadcrumb -->
+    <section class="py-4 bg-gray-50">
+        <div class="container mx-auto px-4">
+            <nav>
+                <ol class="flex items-center space-x-2 text-sm text-gray-600">
+                    <li><a href="/" class="hover:text-primary-600 transition-colors">Home</a></li>
+                    <li>
+                        <svg class="w-4 h-4 mx-2" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M9 5l7 7-7 7"></path>
+                        </svg>
+                    </li>
+                    <li><a href="/chords" class="hover:text-primary-600 transition-colors">Song Chords</a></li>
+                    <li>
+                        <svg class="w-4 h-4 mx-2" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M9 5l7 7-7 7"></path>
+                        </svg>
+                    </li>
+                    <li><a href="/chords/artists" class="hover:text-primary-600 transition-colors">Artists</a></li>
+                    <li>
+                        <svg class="w-4 h-4 mx-2" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M9 5l7 7-7 7"></path>
+                        </svg>
+                    </li>
+                    <li class="text-gray-800 font-medium">{artistData.name}</li>
+                </ol>
+            </nav>
+        </div>
+    </section>
+
+    <!-- Songs Grid -->
+    <section class="py-16 bg-gray-50">
+        <div class="container mx-auto px-4">
+            <div class="mb-8">
+                <h2 class="text-2xl font-bold text-gray-800 mb-2">
+                    All {artistData.name} Songs
+                </h2>
+                <p class="text-gray-600">
+                    {artistData.chords.length} song{artistData.chords.length !== 1 ? 's' : ''} available
+                </p>
+            </div>
+
+            {artistData.chords.length > 0 ? (
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                        {artistData.chords.map((chord) => (
+                                <ChordCard
+                                        title={chord.title}
+                                        artist={chord.artist}
+                                        date={chord.date}
+                                        url={chord.url}
+                                />
+                        ))}
+                    </div>
+            ) : (
+                    <div class="text-center py-16">
+                        <div class="w-24 h-24 mx-auto mb-6 bg-gray-100 rounded-full flex items-center justify-center">
+                            <svg class="w-12 h-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19V6l12 7-12 6z"></path>
+                            </svg>
+                        </div>
+                        <h3 class="text-xl font-semibold text-gray-800 mb-2">No songs found</h3>
+                        <p class="text-gray-600 mb-6">
+                            No songs available for this artist at the moment.
+                        </p>
+                        <a
+                                href="/chords"
+                                class="inline-flex items-center px-6 py-3 bg-primary-600 text-white font-semibold rounded-lg hover:bg-primary-700 transition-colors duration-200"
+                        >
+                            Browse All Songs
+                            <svg class="w-5 h-5 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                            </svg>
+                        </a>
+                    </div>
+                )}
+                </div>
+                </section>
+
+                <!-- CTA Section -->
+                <section class="py-16 bg-gradient-to-r from-primary-600 to-accent-600 text-white">
+                    <div class="container mx-auto px-4 text-center">
+                        <h2 class="text-3xl font-bold mb-4">Need Backing Tracks?</h2>
+                        <p class="text-xl mb-8 text-primary-100 max-w-2xl mx-auto">
+                            Practice these {artistData.name} songs with our free backing tracks. Perfect for jamming and improving your skills!
+                        </p>
+                        <a
+                                href="/tracks"
+                                class="inline-flex items-center px-8 py-3 bg-white text-primary-600 font-semibold rounded-lg hover:bg-gray-100 transition-colors duration-200"
+                        >
+                            Browse Backing Tracks
+                            <svg class="w-5 h-5 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                            </svg>
+                        </a>
+                    </div>
+                </section>
+                </Layout>

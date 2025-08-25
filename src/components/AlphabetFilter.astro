@@ -1,0 +1,52 @@
+---
+export interface Props {
+  tracks: any[];
+  activeFilter: string;
+}
+
+const { tracks, activeFilter } = Astro.props;
+
+// Get unique first letters from track titles
+const getUniqueLetters = (tracks: any[]) => {
+  const letters = tracks.map(track => track.title.charAt(0).toUpperCase());
+  return [...new Set(letters)].sort();
+};
+
+const availableLetters = getUniqueLetters(tracks);
+const allLetters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+---
+
+<div class="bg-white rounded-xl shadow-md p-6 mb-8 alphabet-filter">
+  <h2 class="text-lg font-semibold text-gray-800 mb-4">Browse by Letter</h2>
+  <div class="flex flex-wrap gap-2">
+    <a
+      href="/tracks"
+      class={`px-3 py-2 rounded-lg font-medium transition-colors duration-200 ${
+        activeFilter === 'all' 
+          ? 'bg-primary-600 text-white' 
+          : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+      }`}
+    >
+      All
+    </a>
+    {allLetters.map((letter) => {
+      const isAvailable = availableLetters.includes(letter);
+      const isActive = activeFilter.toUpperCase() === letter;
+      
+      return (
+        <a
+          href={isAvailable ? `/tracks?filter=${letter}` : '#'}
+          class={`px-3 py-2 rounded-lg font-medium transition-colors duration-200 ${
+            isActive
+              ? 'bg-primary-600 text-white'
+              : isAvailable
+              ? 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+              : 'bg-gray-50 text-gray-300 cursor-not-allowed'
+          }`}
+        >
+          {letter}
+        </a>
+      );
+    })}
+  </div>
+</div>

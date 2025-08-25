@@ -1,0 +1,170 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import TrackCard from '../../components/TrackCard.astro';
+import tracksData from '../../data/tracks.json';
+
+export async function getStaticPaths() {
+    // Extract unique artists from track titles using first word
+    const artists = new Set();
+
+    tracksData.forEach(track => {
+        // Extract artist name from the first word of the title
+        const words = track.title.trim().split(/\s+/);
+        if (words.length > 0) {
+            const artist = words[0];
+            artists.add(artist);
+        }
+    });
+
+    return Array.from(artists).map(artist => ({
+        params: { artist: artist.toLowerCase().replace(/[^a-z0-9]/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '') },
+        props: { artistName: artist }
+    }));
+}
+
+const { artistName } = Astro.props;
+
+// Filter tracks for this artist
+const artistTracks = tracksData.filter(track => {
+    const words = track.title.trim().split(/\s+/);
+    if (words.length > 0) {
+        const trackArtist = words[0];
+        return trackArtist === artistName;
+    }
+    return false;
+});
+
+const pageTitle = `${artistName} Guitar Backing Tracks @ GuitarBackingTrack.org`;
+const pageDescription = `Download ${artistTracks.length} free ${artistName} guitar backing tracks. High-quality MP3s for practice and jamming.`;
+---
+
+<Layout
+        title={pageTitle}
+        description={pageDescription}
+>
+    <!-- Hero Section -->
+    <section class="bg-gradient-to-br from-primary-50 to-accent-50 py-16">
+        <div class="container mx-auto px-4">
+            <div class="max-w-3xl mx-auto text-center">
+                <h1 class="text-4xl md:text-5xl font-bold text-gray-800 mb-6">
+                    {artistName}
+                    <span class="text-transparent bg-clip-text bg-gradient-to-r from-primary-600 to-accent-600">
+            Backing Tracks
+          </span>
+                </h1>
+                <p class="text-xl text-gray-600 mb-8">
+                    {artistTracks.length} free {artistName} guitar backing tracks available for download. Practice with professional-quality MP3s.
+                </p>
+                <div class="flex flex-col sm:flex-row justify-center items-center space-y-4 sm:space-y-0 sm:space-x-6">
+                    <div class="flex items-center space-x-2 text-gray-600">
+                        <svg class="w-5 h-5 text-green-500" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>
+                        </svg>
+                        <span>100% Free</span>
+                    </div>
+                    <div class="flex items-center space-x-2 text-gray-600">
+                        <svg class="w-5 h-5 text-green-500" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>
+                        </svg>
+                        <span>High Quality MP3</span>
+                    </div>
+                    <div class="flex items-center space-x-2 text-gray-600">
+                        <svg class="w-5 h-5 text-green-500" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>
+                        </svg>
+                        <span>Instant Download</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Breadcrumb -->
+    <section class="py-4 bg-gray-50">
+        <div class="container mx-auto px-4">
+            <nav>
+                <ol class="flex items-center space-x-2 text-sm text-gray-600">
+                    <li><a href="/" class="hover:text-primary-600 transition-colors">Home</a></li>
+                    <li>
+                        <svg class="w-4 h-4 mx-2" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M9 5l7 7-7 7"></path>
+                        </svg>
+                    </li>
+                    <li><a href="/artists" class="hover:text-primary-600 transition-colors">Artists</a></li>
+                    <li>
+                        <svg class="w-4 h-4 mx-2" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M9 5l7 7-7 7"></path>
+                        </svg>
+                    </li>
+                    <li class="text-gray-800 font-medium">{artistName}</li>
+                </ol>
+            </nav>
+        </div>
+    </section>
+
+    <!-- Tracks Grid -->
+    <section class="py-16 bg-gray-50">
+        <div class="container mx-auto px-4">
+            <div class="mb-8">
+                <h2 class="text-2xl font-bold text-gray-800 mb-2">
+                    All {artistName} Tracks
+                </h2>
+                <p class="text-gray-600">
+                    {artistTracks.length} track{artistTracks.length !== 1 ? 's' : ''} available
+                </p>
+            </div>
+
+            {artistTracks.length > 0 ? (
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                        {artistTracks.map((track) => (
+                                <TrackCard
+                                        title={track.title}
+                                        url={track.url}
+                                        src_pic_mini={track.src_pic_mini}
+                                />
+                        ))}
+                    </div>
+            ) : (
+                    <div class="text-center py-16">
+                        <div class="w-24 h-24 mx-auto mb-6 bg-gray-100 rounded-full flex items-center justify-center">
+                            <svg class="w-12 h-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19V6l12 7-12 6z"></path>
+                            </svg>
+                        </div>
+                        <h3 class="text-xl font-semibold text-gray-800 mb-2">No tracks found</h3>
+                        <p class="text-gray-600 mb-6">
+                            No tracks available for this artist at the moment.
+                        </p>
+                        <a
+                                href="/tracks"
+                                class="inline-flex items-center px-6 py-3 bg-primary-600 text-white font-semibold rounded-lg hover:bg-primary-700 transition-colors duration-200"
+                        >
+                            Browse All Tracks
+                            <svg class="w-5 h-5 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                            </svg>
+                        </a>
+                    </div>
+                )}
+                </div>
+                </section>
+
+                <!-- CTA Section -->
+                <section class="py-16 bg-gradient-to-r from-primary-600 to-accent-600 text-white">
+                    <div class="container mx-auto px-4 text-center">
+                        <h2 class="text-3xl font-bold mb-4">Explore More Artists</h2>
+                        <p class="text-xl mb-8 text-primary-100 max-w-2xl mx-auto">
+                            Discover backing tracks from other legendary artists and expand your musical repertoire.
+                        </p>
+                        <a
+                                href="/artists"
+                                class="inline-flex items-center px-8 py-3 bg-white text-primary-600 font-semibold rounded-lg hover:bg-gray-100 transition-colors duration-200"
+                        >
+                            Browse All Artists
+                            <svg class="w-5 h-5 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                            </svg>
+                        </a>
+                    </div>
+                </section>
+                </Layout>
